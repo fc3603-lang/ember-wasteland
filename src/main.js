@@ -190,7 +190,9 @@ function draw(dt) {
   if (G.state === 'play') UI.hud(dt); UI.overlay(dt, touch.on ? null : mouse); musicTick(); render();
 }
 resetAuto(G.opt.tier); initGfx(document.getElementById('gl')); UI.sizeOverlay(); addEventListener('resize', UI.sizeOverlay);
-document.getElementById('scr').innerHTML = '<p class="dimt">载入中…</p>'; await loadAssets(8000);
+document.getElementById('scr').innerHTML = '<p class="dimt">载入中…</p>';
+const loading = setInterval(() => { const mb = performance.getEntriesByType('resource').reduce((n, r) => n + (r.encodedBodySize || 0), 0) / 1e6; if (mb) document.querySelector('#scr p').textContent = `载入中… ${mb.toFixed(1)} MB（全部约 20 MB）`; }, 300);
+await loadAssets(90000); clearInterval(loading); // 外网首次打开要下载全部素材，等久一点，免得退回内置模型
 toTitle(); requestAnimationFrame(frame);
 // 趁标题界面空闲，逐个生成角色模型
 let pre = [makeRig('walker'), makeRig('hound'), makeRig('brute'), makeRig('walker'), makeRig('player', 1, hero)]; pre.forEach((r, i) => { r.root.position.set(G.p.x, -9, G.p.z); r.all.forEach(m => m.frustumCulled = false); if (i > 2) r.flash(true); scene.add(r.root); }); // 藏在地下画两帧，提前编译蒙皮着色器
