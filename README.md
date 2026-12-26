@@ -2,7 +2,9 @@
 
 俯视 3D 末日肉鸽射击游戏，手机横竖屏和电脑浏览器都能玩。Three.js，原生 ES 模块，不需要构建。
 
-## 运行
+**在线试玩：<https://fc3603-lang.github.io/ember-wasteland/>**
+
+## 本地运行
 
 ```bash
 python3 -m http.server 8766
