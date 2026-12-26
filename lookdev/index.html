@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>余烬荒原 · 写实风格样张</title>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a09;color:#e6dcc8;font:14px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;margin:auto;overflow:hidden}#stage.frame{height:min(100vh,900px);width:auto;aspect-ratio:9/19.5;outline:1px solid #3a342b}
+canvas{width:100%;height:100%;display:block}
+#bar{position:fixed;z-index:5;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw}
+button{font:inherit;color:inherit;background:rgba(22,19,16,.86);border:1px solid #4a4236;padding:7px 12px;cursor:pointer}button.on{background:#c98f3c;color:#181105;border-color:#c98f3c;font-weight:600}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0a09;z-index:9;font-size:17px}
+.touch{position:absolute;inset:0;pointer-events:none}.touch[hidden]{display:none}
+.stick,.b{position:absolute;pointer-events:auto;border-radius:50%;border:1.5px solid rgba(235,222,196,.42);background:rgba(18,15,12,.34);display:grid;place-items:center;text-shadow:0 1px 2px #000}
+.stick{width:124px;height:124px}.stick i{width:52px;height:52px;border-radius:50%;background:rgba(235,222,196,.34);border:1.5px solid rgba(235,222,196,.6)}
+.b{width:54px;height:54px;font-size:13px}.hp{position:absolute;height:14px;background:rgba(0,0,0,.6);border:1px solid #57483a}.hp u{display:block;width:72%;height:100%;background:#9d2b1e}
+.map{position:absolute;width:92px;height:92px;background:rgba(12,10,8,.6);border:1px solid #57483a}
+/* 横屏：双手拇指在左右下角，按钮沿右摇杆弧形排列 */
+.land #ml{left:34px;bottom:30px}.land #mr{right:34px;bottom:30px}.land .hp{left:22px;top:60px;width:210px}.land .map{right:18px;top:58px}
+.land #b1{right:172px;bottom:26px}.land #b2{right:166px;bottom:92px}.land #b3{right:118px;bottom:148px}.land #b4{right:50px;bottom:166px}.land #b5{left:172px;bottom:40px}
+/* 竖屏：操作区收在下方三分之一，画面主体上移 */
+.port #ml{left:20px;bottom:44px}.port #mr{right:20px;bottom:44px}.port .hp{left:16px;top:104px;width:46%}.port .map{right:14px;top:104px}
+.port #b1{right:20px;bottom:182px}.port #b2{right:86px;bottom:182px}.port #b3{left:86px;bottom:182px}.port #b4{left:20px;bottom:182px}.port #b5{left:calc(50% - 27px);bottom:22px}
+</style></head><body>
+<div id="load">正在雕刻模型…</div>
+<div id="bar"><button data-s="A">A 暗夜火光</button><button data-s="B">B 荒草废城</button><button data-s="C">C 灰烬黄昏</button><button id="near">靠近看</button><button id="tc">触控布局</button><button id="pt">模拟竖屏</button></div>
+<div id="stage"><canvas id="c"></canvas><div class="touch" hidden><div class="hp"><u></u></div><div class="map"></div><div class="stick" id="ml"><i></i></div><div class="stick" id="mr"><i></i></div><div class="b" id="b1">冲刺</div><div class="b" id="b2">手雷</div><div class="b" id="b3">医疗</div><div class="b" id="b4">换枪</div><div class="b" id="b5">搜刮</div></div></div>
+<script type="module" src="main.js"></script></body></html>

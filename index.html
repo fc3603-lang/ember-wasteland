@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>余烬荒原</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+<div id="vig"></div>
+<div id="hud" hidden>
+  <div id="obj"><b id="o-zone"></b><span id="o-text"></span></div>
+  <div id="boss" hidden><b id="b-name"></b><i><u id="b-bar"></u></i></div>
+  <div id="right"><canvas id="mm" width="184" height="184"></canvas><div id="mats"></div></div>
+  <div id="vital">
+    <div class="xp"><u id="v-xp"></u></div>
+    <div class="hp"><u id="v-lag"></u><u id="v-hp"></u><b id="v-num"></b></div>
+    <div class="res sta"><u id="v-sta"></u><b id="v-snum"></b></div><div class="res mana"><u id="v-mana"></u><b id="v-mnum"></b></div>
+    <div class="row"><span id="v-lv"></span><span id="v-med"></span><span id="v-skill"></span></div>
+  </div>
+  <div id="guns"></div>
+  <div id="prompt" hidden></div>
+</div>
+<div id="touch">
+  <div id="t-move" class="zone"><i class="stick"><u></u></i></div><div id="t-aim" class="zone"><i class="stick gun-key"><u></u></i></div>
+  <button id="t-dash" hidden>冲刺</button><button id="t-s0" hidden></button><button id="t-s1" hidden></button><button id="t-use" hidden></button><button id="t-swap"></button><button id="t-pause" aria-label="菜单"></button>
+</div>
+<div id="scr"></div>
+<div id="toasts"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

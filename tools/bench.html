@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>手机自测</title>
+<style>html,body{margin:0;height:100%;background:#111;color:#dfe8d0;font:14px/1.5 system-ui}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}#o{position:fixed;left:0;right:0;bottom:0;max-height:60%;overflow:auto;margin:0;padding:10px 14px 24px;background:#000c;white-space:pre-wrap;font-size:12px}</style>
+<iframe id="f" src="../index.html"></iframe><pre id="o">正在载入…约一分钟，请不要锁屏或切走</pre>
+<script type="module">
+// 在真机上逐项关闭效果测耗时。不写存档；结果显示在屏幕上，并作为一次请求记进本机服务器日志
+const O = document.getElementById('o'), out = [], log = s => { out.push(s); O.textContent = '测试中，请不要锁屏…\n' + out.join('\n'); }, sleep = t => new Promise(r => setTimeout(r, t));
+const send = () => fetch('/bench-result?' + encodeURIComponent(out.join('|'))).catch(() => {});
+try {
+  const w = document.getElementById('f').contentWindow; while (!w.__game) await sleep(200);
+  w.Storage.prototype.setItem = w.Storage.prototype.removeItem = () => {}; // 绝不改动玩家存档
+  await sleep(5000);
+  const imp = p => w.eval(`import('${p}')`), g = await imp('/src/gfx.js'), { UnrealBloomPass: U } = await imp('three/addons/postprocessing/UnrealBloomPass.js'), { G } = w.__game, raf = () => new Promise(r => w.requestAnimationFrame(r));
+  const gl = w.document.getElementById('gl').getContext('webgl2'), px = new Uint8Array(4), now = () => performance.now();
+  g.auto.off = true; const tier = t => { g.auto.t = t; g.resize(); }; tier(3);
+  w.__game.start(); G.auto = true; w.__game.startLevel(1, 'calm'); w.__game.setWeather('clear'); G.p.hp = G.p.maxHp = 1e9;
+  for (let i = 0; i < 8; i++) w.__game.spawnEnemy(['walker', 'gunner', 'spitter', 'runner'][i % 4], G.p.x + (i % 4 - 1.5) * 2.4, G.p.z + ((i / 4 | 0) * 2 - 1) * 2.4);
+  log(`${w.innerWidth}x${w.innerHeight} dpr${w.devicePixelRatio}`);
+  let rt; const br = U.prototype.render; U.prototype.render = function (r, a, b) { rt = b; return br.apply(this, arguments); };
+  // 真实游玩：帧率与脚本耗时
+  const live = async (n, on = () => {}, un = () => {}) => { on(); await sleep(700); let c = 0, t0 = now(); while (now() - t0 < 2500) { await raf(); c++; G.p.hp = G.p.maxHp = 1e9; if (G.state !== 'play') G.state = 'play'; } log(`玩:${n} ${(c / (now() - t0) * 1000).toFixed(0)}帧 脚本${g.auto.cpu.toFixed(1)}`); un(); };
+  const ov = w.document.getElementById('ov');
+  await live('3档'); await live('无叠加画布', () => ov.style.display = 'none', () => ov.style.display = ''); await live('无泛光', () => U.prototype.render = () => {}, () => U.prototype.render = br); await live('0档', () => tier(0), () => tier(3)); await live('4档', () => tier(4), () => tier(3));
+  const none = () => { const v = []; g.scene.traverse(o => { if (o.isMesh && o.visible) { v.push(o); o.visible = false; } }); return v; }; let hid = [];
+  await live('雷雨', () => w.__game.setWeather('thunder'), () => w.__game.setWeather('clear')); await live('2档', () => tier(2), () => tier(3)); await live('空场景', () => hid = none(), () => hid.forEach(o => o.visible = true));
+  // 按真实节奏每帧多做一次某个环节，单独计时
+  const ui = await imp('/src/ui.js'), part = async (n, f) => { let s = 0; for (let i = 0; i < 90; i++) { await raf(); G.p.hp = G.p.maxHp = 1e9; if (G.state !== 'play') G.state = 'play'; const a = now(); f(); s += now() - a; } log(`环节:${n} ${(s / 90).toFixed(2)}`); };
+  G.opt.fps = 1; await part('叠加文字', () => ui.overlay(0, null)); await part('界面', () => ui.hud(0)); await part('画面提交', () => g.render()); await part('矩阵', () => g.scene.updateMatrixWorld());
+  // 静止画面：连画几帧再读回一个像素，得到处理器加显卡的真实总耗时
+  G.state = 'pause'; await sleep(300);
+  const run = () => { const a = []; for (let k = 0; k < 6; k++) { const s = now(); for (let i = 0; i < 6; i++) g.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); a.push((now() - s) / 6); } return a.sort((x, y) => x - y)[2]; };
+  const meas = async () => { run(); await raf(); const v = run(); await raf(); return v; };
+  { const s = now(); for (let i = 0; i < 4; i++) g.render(); const c = (now() - s) / 4; log(`提交${c.toFixed(1)}`); }
+  const test = async (n, f) => { const a = await meas(), u = f(), b = await meas(); u(); const d = await meas(); log(`${n} ${((a + d) / 2).toFixed(1)}→${b.toFixed(1)}`); };
+  const all = [], L = []; g.scene.traverse(o => { if (o.isMesh) all.push(o); if (o.isLight) L.push(o); });
+  const hide = (h, fn) => () => { const v = h.filter(o => o.visible && fn(o)); v.forEach(o => o.visible = false); return () => v.forEach(o => o.visible = true); };
+  const key = o => o.material.customProgramCacheKey?.() || '';
+  await test('全部物体', hide(all, () => 1)); await test('泛光', () => { U.prototype.render = () => {}; return () => U.prototype.render = br; });
+  g.render(); const smp = v => () => { const s = rt.samples; rt.samples = v; rt.dispose(); return () => { rt.samples = s; rt.dispose(); }; }; await test('抗锯齿', smp(0));
+  await test('阴影更新', () => { const s = L.filter(l => l.castShadow); s.forEach(l => { l.shadow.autoUpdate = false; l.shadow.needsUpdate = false; }); return () => s.forEach(l => l.shadow.autoUpdate = true); });
+  await test('点光聚光', hide(L, l => l.isPointLight || l.isSpotLight)); await test('角色', hide(all, o => o.isSkinnedMesh)); await test('草', hide(all, o => key(o) === 'grass')); await test('地面', hide(all, o => key(o) === 'ground')); await test('墙砖', hide(all, o => key(o).startsWith('cut'))); await test('透明', hide(all, o => o.material.transparent)); await test('道具', hide(all, o => !o.isSkinnedMesh && !o.isInstancedMesh && !o.material.transparent && key(o) !== 'ground'));
+  for (const t of [0, 1, 2, 3, 4]) { tier(t); log(`${t}档 ${(await meas()).toFixed(1)}`); }
+  await send(); O.textContent = '测完了，结果已传回电脑，可以关掉这一页。\n' + out.join('\n');
+} catch (e) { log('出错 ' + (e.stack || e)); await send(); }
+</script></html>
